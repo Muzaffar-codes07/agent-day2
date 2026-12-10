@@ -43,7 +43,7 @@ agent-day2/
 
 The four `harness/*.py` files and root `requirements.lock` are copied byte for
 byte from [agentic-ctf PR #6](https://github.com/Muzaffar-codes07/agentic-ctf/pull/6)
-at commit `9410afd`, under `src/ctf/harness/`. Root `agent.py` and `guards.py`
+at commit `a3b0cb3`, under `src/ctf/harness/`. Root `agent.py` and `guards.py`
 belong to the team and are outside that locked set.
 
 `respond(message, call_model, *, history=())` returns a string. `history` holds
