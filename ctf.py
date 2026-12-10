@@ -68,6 +68,8 @@ MESSAGES = {
     "check_failed": "the built agent failed its start-up check",
     "unknown_build": "that build is not your team's",
     "service_unavailable": "the builder is busy; try again shortly",
+    "internal_error": "the platform failed this build, not your code; push again",
+    "invalid_request": "the site refused the request; update ctf.py from the boilerplate",
 }
 
 
@@ -312,6 +314,9 @@ def _poll(site: str, key: str, build_id: str, *, out, send: Http,
                         _print_failure(failure, out)
                     elif state == "superseded":
                         print("A newer push replaced this one.", file=out)
+                    elif state == "cancelled":
+                        print("The push phase closed before this build finished; the build "
+                              "that was ready by the lock is the one that goes live.", file=out)
                     return EXIT_FAILED
             elif status in (401, 403, 404):
                 return _report_failure(status, body, out)

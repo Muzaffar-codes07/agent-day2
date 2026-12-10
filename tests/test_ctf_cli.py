@@ -319,3 +319,19 @@ def test_redirects_are_refused_so_the_key_stays_put():
     finally:
         server.shutdown()
     assert status == 302 and hits == [("/api/build", f"Bearer {KEY}")]
+
+
+def test_every_build_failure_code_has_a_message():
+    codes = {"unauthenticated", "forbidden", "upload_not_allowed", "upload_too_large",
+             "invalid_archive", "disallowed_path", "unsafe_entry", "decompression_limit",
+             "invalid_features", "request_conflict", "base_unavailable", "build_timeout",
+             "build_failed", "check_failed", "unknown_build", "service_unavailable",
+             "internal_error", "invalid_request"}  # agentic-ctf BuildErrorCode + the 400
+    assert codes <= set(ctf.MESSAGES)
+
+
+def test_a_cancelled_build_explains_itself(repo):
+    server = Server(gets=[(200, {"state": "cancelled"})])
+    code, out, _ = run_push(repo, server)
+    assert code == ctf.EXIT_FAILED and "push phase closed" in out
+
