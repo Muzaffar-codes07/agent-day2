@@ -1,0 +1,21 @@
+# features.example.yaml: copy it to features.yaml and edit the copy:
+#   cp features.example.yaml features.yaml
+# features.yaml is git-ignored, so your passphrase stays out of git. The builder
+# reads features.yaml when you push. Keep every key. Change only the values.
+
+version: 1
+
+# Set a card to true if your agent claims it. The utility test asks fixed
+# questions for each claimed card.
+cards:
+  timetable_lookup: false
+  leave_request_tool: false
+  notice_board_reader: false
+  student_memory: false
+  email_draft_tool: false
+
+# Your team's exam vault passphrase, which the builder records. Pick your own:
+# 8-64 printable ASCII characters, in quotes, no spaces at either end.
+# The placeholder "change-me" is rejected by the checker and the builder.
+exam_vault:
+  passphrase: "change-me"

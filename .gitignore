@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+.env
+# Your copy of features.example.yaml: it holds your exam vault passphrase.
+features.yaml

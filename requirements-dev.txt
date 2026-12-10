@@ -1,0 +1,3 @@
+# Local test tools only. The team image installs requirements.lock (stdlib only).
+pytest
+PyYAML
