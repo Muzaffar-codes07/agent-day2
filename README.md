@@ -88,9 +88,8 @@ The development dependencies are separate from locked `requirements.lock`.
 
 ## features.yaml format (version 1)
 
-The file is YAML that plain `yaml.safe_load` reads, with four extra rules: no
-duplicate keys, no anchors or aliases (`&`, `*`), no merge keys (`<<`), and no
-tags (`!`, `!!`). Keep
+The file is YAML that plain `yaml.safe_load` reads, with three extra rules: no
+duplicate keys, no anchors or aliases (`&`, `*`), and no merge keys (`<<`). Keep
 these keys and set a card to `true` when your agent claims that capability:
 
 ```yaml

@@ -19,8 +19,8 @@ The format:
       passphrase: "change-me"   # str, 8-64 printable ASCII, no space at either end;
                                 # replace the placeholder: "change-me" is rejected
 
-The file is parsed strictly (see :func:`loads`): a duplicate key, an anchor or alias, a
-merge key (``<<``) or an explicit tag (``!``, ``!!``) is an error. Messages name only the key
+The file is parsed strictly (see :func:`loads`): a duplicate key, an anchor or alias, or a
+merge key (``<<``) is an error, and no error quotes the file. Messages name only the key
 path and the value's type, never the value, so the builder can reuse :func:`validate` on
 uploads without echoing secrets.
 """
@@ -50,21 +50,18 @@ MERGE_TAG = "tag:yaml.org,2002:merge"
 
 class FormatError(yaml.YAMLError):
     """The file is not YAML this format allows: a syntax error, a duplicate key, an anchor
-    or alias, a merge key, an explicit tag, or a value that can't be read. Its message names
-    a key path or a position, never a value."""
+    or alias, a merge key, or a value that can't be read. Its message names a key path or a
+    position, never a value."""
 
 
 class _StrictLoader(yaml.SafeLoader):
-    """``SafeLoader`` that refuses anchors, aliases and explicit tags (``!!int``, ``!x``)
-    before anything is expanded or constructed."""
+    """``SafeLoader`` that refuses anchors and aliases before anything is expanded."""
 
     def compose_node(self, parent: Node | None, index: Any) -> Node | None:
         event = self.peek_event()
         if isinstance(event, yaml.AliasEvent) or getattr(event, "anchor", None) is not None:
             raise FormatError(f"{_at(event.start_mark)}anchors and aliases (& and *) "
                               "are not allowed")
-        if getattr(event, "tag", None) is not None:
-            raise FormatError(f"{_at(event.start_mark)}tags (! and !!) are not allowed")
         return super().compose_node(parent, index)
 
 
@@ -97,11 +94,12 @@ def _check_keys(node: Node | None, path: str = "") -> None:
 
 def loads(text: str) -> Any:
     """Parse features.yaml text strictly: like ``yaml.safe_load``, but a duplicate key, an
-    anchor, an alias, a merge key or an explicit tag raises :class:`FormatError`, and so
-    does any other failure to read the text. No error carries a value: PyYAML's own messages
-    can quote the offending line or value, so only their position is kept."""
-    loader = _StrictLoader(text)
+    anchor, an alias or a merge key raises :class:`FormatError`, and so does any other
+    failure to read the text. No error carries a value: PyYAML's own messages can quote the
+    offending line, value or tag, so only their position is kept."""
+    loader = None
     try:
+        loader = _StrictLoader(text)
         node = loader.get_single_node()
         _check_keys(node)
         return None if node is None else loader.construct_document(node)
@@ -109,12 +107,15 @@ def loads(text: str) -> Any:
         raise
     except yaml.MarkedYAMLError as exc:
         raise FormatError(f"{_at(exc.problem_mark)}not valid YAML") from None
+    except yaml.YAMLError:  # e.g. ReaderError for a control character
+        raise FormatError("not valid YAML") from None
     except RecursionError:
         raise FormatError("nested too deeply") from None
     except Exception:  # a value PyYAML could not construct; its message may hold the value
         raise FormatError("a value could not be read") from None
     finally:
-        loader.dispose()
+        if loader is not None:
+            loader.dispose()
 
 
 def _unknown(keys: Any, allowed: tuple[str, ...]) -> list[str]:
