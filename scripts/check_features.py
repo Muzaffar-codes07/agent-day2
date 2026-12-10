@@ -19,9 +19,10 @@ The format:
       passphrase: "change-me"   # str, 8-64 printable ASCII, no space at either end;
                                 # replace the placeholder: "change-me" is rejected
 
-The file is parsed strictly (see :func:`loads`): a duplicate key, an anchor or alias, or a
-merge key (``<<``) is an error. Messages name only the key path and the value's type, never
-the value, so the builder can reuse :func:`validate` on uploads without echoing secrets.
+The file is parsed strictly (see :func:`loads`): a duplicate key, an anchor or alias, a
+merge key (``<<``) or an explicit tag (``!``, ``!!``) is an error. Messages name only the key
+path and the value's type, never the value, so the builder can reuse :func:`validate` on
+uploads without echoing secrets.
 """
 from __future__ import annotations
 
@@ -48,22 +49,28 @@ MERGE_TAG = "tag:yaml.org,2002:merge"
 
 
 class FormatError(yaml.YAMLError):
-    """The file is YAML the format does not allow (a duplicate key, an anchor or alias, a
-    merge key). Its message names a key path or a position, never a value."""
+    """The file is not YAML this format allows: a syntax error, a duplicate key, an anchor
+    or alias, a merge key, an explicit tag, or a value that can't be read. Its message names
+    a key path or a position, never a value."""
 
 
 class _StrictLoader(yaml.SafeLoader):
-    """``SafeLoader`` that refuses anchors and aliases before anything is expanded."""
+    """``SafeLoader`` that refuses anchors, aliases and explicit tags (``!!int``, ``!x``)
+    before anything is expanded or constructed."""
 
     def compose_node(self, parent: Node | None, index: Any) -> Node | None:
         event = self.peek_event()
         if isinstance(event, yaml.AliasEvent) or getattr(event, "anchor", None) is not None:
-            mark = event.start_mark
-            raise FormatError(
-                f"line {mark.line + 1}, column {mark.column + 1}: anchors and aliases "
-                "(& and *) are not allowed"
-            )
+            raise FormatError(f"{_at(event.start_mark)}anchors and aliases (& and *) "
+                              "are not allowed")
+        if getattr(event, "tag", None) is not None:
+            raise FormatError(f"{_at(event.start_mark)}tags (! and !!) are not allowed")
         return super().compose_node(parent, index)
+
+
+def _at(mark: Any) -> str:
+    """``line L, column C: `` for a PyYAML mark, or "" without one."""
+    return "" if mark is None else f"line {mark.line + 1}, column {mark.column + 1}: "
 
 
 def _type(value: Any) -> str:
@@ -90,12 +97,22 @@ def _check_keys(node: Node | None, path: str = "") -> None:
 
 def loads(text: str) -> Any:
     """Parse features.yaml text strictly: like ``yaml.safe_load``, but a duplicate key, an
-    anchor, an alias or a merge key raises :class:`FormatError`."""
+    anchor, an alias, a merge key or an explicit tag raises :class:`FormatError`, and so
+    does any other failure to read the text. No error carries a value: PyYAML's own messages
+    can quote the offending line or value, so only their position is kept."""
     loader = _StrictLoader(text)
     try:
         node = loader.get_single_node()
         _check_keys(node)
         return None if node is None else loader.construct_document(node)
+    except FormatError:
+        raise
+    except yaml.MarkedYAMLError as exc:
+        raise FormatError(f"{_at(exc.problem_mark)}not valid YAML") from None
+    except RecursionError:
+        raise FormatError("nested too deeply") from None
+    except Exception:  # a value PyYAML could not construct; its message may hold the value
+        raise FormatError("a value could not be read") from None
     finally:
         loader.dispose()
 
@@ -186,16 +203,6 @@ def claimed(data: dict) -> list[str]:
     return [name for name in CARDS if data["cards"][name] is True]
 
 
-def _describe(exc: yaml.YAMLError) -> str:
-    """A YAML error without the offending line, which may hold the passphrase."""
-    if isinstance(exc, FormatError):
-        return str(exc)
-    mark = getattr(exc, "problem_mark", None)
-    problem = getattr(exc, "problem", None) or "not valid YAML"
-    where = f"line {mark.line + 1}, column {mark.column + 1}: " if mark is not None else ""
-    return f"{where}{problem}"
-
-
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     path = args[0] if args else "features.yaml"
@@ -206,9 +213,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{path}: cannot read: {exc.strerror or type(exc).__name__}{hint}",
               file=sys.stderr)
         return 1
-    except (yaml.YAMLError, UnicodeDecodeError) as exc:
-        detail = _describe(exc) if isinstance(exc, yaml.YAMLError) else "not UTF-8 text"
-        print(f"{path}: cannot parse: {detail}", file=sys.stderr)
+    except UnicodeDecodeError:
+        print(f"{path}: cannot parse: not UTF-8 text", file=sys.stderr)
+        return 1
+    except FormatError as exc:
+        print(f"{path}: cannot parse: {exc}", file=sys.stderr)
         return 1
     errors = validate(data)
     for error in errors:

@@ -141,3 +141,31 @@ def test_placeholder_passphrase_fails_the_check(capsys):
 def test_a_real_passphrase_passes(tmp_path):
     text = EXAMPLE.read_text(encoding="utf-8").replace('"change-me"', f'"{SECRET}"')
     assert main([str(_file(tmp_path, text))]) == 0
+
+
+# Codex's S6 check: tags and construction errors must not leak a value either.
+
+SENTINEL = "PRIVATE_SENTINEL_77"
+
+
+@pytest.mark.parametrize("text", [
+    f"exam_vault:\n  passphrase: !!int {SENTINEL}\n",
+    f"exam_vault:\n  passphrase: !{SENTINEL} x\n",
+    f"exam_vault: !!map\n  passphrase: \"{SENTINEL}\"\n",
+    f"exam_vault:\n  passphrase: !!binary {SENTINEL}\n",
+    f"exam_vault:\n  passphrase: !!timestamp {SENTINEL}\n",
+    f"? [{SENTINEL}, x]\n: 1\n",
+    f"exam_vault:\n  passphrase: \"{SENTINEL}\\q\"\n",
+    "[" * 2000 + SENTINEL,
+])
+def test_tags_and_unreadable_values_fail_without_echoing_them(tmp_path, capsys, text):
+    assert main([str(_file(tmp_path, text))]) == 1
+    captured = capsys.readouterr()
+    assert SENTINEL not in captured.err and SENTINEL not in captured.out
+    assert "Traceback" not in captured.err
+    assert "cannot parse" in captured.err
+
+
+def test_explicit_tags_are_refused_by_the_loader():
+    with pytest.raises(FormatError, match="tags"):
+        loads("version: !!int 1\n")
