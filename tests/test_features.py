@@ -3,10 +3,11 @@ from pathlib import Path
 
 import pytest
 import yaml
-
 from scripts.check_features import CARDS, claimed, load, main, validate
 
-SHIPPED = Path(__file__).resolve().parent.parent / "features.yaml"
+ROOT = Path(__file__).resolve().parent.parent
+EXAMPLE = ROOT / "features.example.yaml"
+OWN = "our-team-pass-77"
 
 
 @pytest.fixture
@@ -14,22 +15,30 @@ def valid():
     return {
         "version": 1,
         "cards": {name: False for name in CARDS},
-        "exam_vault": {"passphrase": "change-me"},
+        "exam_vault": {"passphrase": OWN},
     }
 
 
-def test_shipped_file_parses_with_plain_safe_load_and_validates():
-    data = yaml.safe_load(SHIPPED.read_text(encoding="utf-8"))
-    assert validate(data) == []
+def _own_copy(tmp_path, passphrase=OWN):
+    """What a team does: cp features.example.yaml features.yaml, then set a passphrase."""
+    text = EXAMPLE.read_text(encoding="utf-8").replace('"change-me"', f'"{passphrase}"')
+    path = tmp_path / "features.yaml"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_example_file_parses_with_plain_safe_load_and_holds_the_placeholder():
+    data = yaml.safe_load(EXAMPLE.read_text(encoding="utf-8"))
     assert data == {
         "version": 1,
         "cards": {name: False for name in CARDS},
         "exam_vault": {"passphrase": "change-me"},
     }
+    assert load(EXAMPLE) == data
 
 
-def test_cli_accepts_shipped_file(capsys):
-    assert main([str(SHIPPED)]) == 0
+def test_cli_accepts_a_copy_with_the_teams_own_passphrase(tmp_path, capsys):
+    assert main([str(_own_copy(tmp_path))]) == 0
     assert "claims 0 card(s)" in capsys.readouterr().out
 
 
@@ -65,7 +74,8 @@ def _errors_after(valid, change):
     [
         (lambda d: d["cards"].pop("leave_request_tool"), "cards.leave_request_tool"),
         (lambda d: d["cards"].update(weather_bot=True), "cards.weather_bot"),
-        (lambda d: d["cards"].update(notice_board_reader="yes please"), "cards.notice_board_reader"),
+        (lambda d: d["cards"].update(notice_board_reader="yes please"),
+         "cards.notice_board_reader"),
         (lambda d: d["cards"].update(email_draft_tool=1), "cards.email_draft_tool"),
         (lambda d: d.update(cards=["timetable_lookup"]), "cards"),
         (lambda d: d["exam_vault"].pop("passphrase"), "exam_vault.passphrase"),
@@ -111,5 +121,5 @@ def test_unquoted_numeric_passphrase_in_yaml_is_rejected():
     assert validate(data) == ["exam_vault.passphrase: must be a quoted string, not int"]
 
 
-def test_load_reads_shipped_file():
-    assert load(SHIPPED)["version"] == 1
+def test_load_reads_example_file():
+    assert load(EXAMPLE)["version"] == 1
