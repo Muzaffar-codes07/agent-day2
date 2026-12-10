@@ -125,7 +125,8 @@ def collect(root: Path) -> tuple[list[tuple[str, bytes]], list[str]]:
     """The allowed files (sorted, with their bytes) and what was left out, for the listing."""
     files: list[tuple[str, bytes]] = []
     skipped: list[str] = []
-    for path in sorted(root.rglob("*")):
+    # By POSIX path, so Windows (case-insensitive WindowsPath order) lists the same way.
+    for path in sorted(root.rglob("*"), key=lambda p: p.relative_to(root).as_posix()):
         rel = path.relative_to(root).as_posix()
         if any(part in _QUIET_DIRS for part in rel.split("/")):
             continue
@@ -231,7 +232,11 @@ def push(site: str, key: str, root: Path, *, out=sys.stdout, send: Http = http,
     names = {name for name, _ in files}
     for required in REQUIRED:
         if required not in names:
-            print(f"Missing {required}; push from your boilerplate folder.", file=out)
+            if required == "features.yaml" and (root / "features.example.yaml").is_file():
+                print("Missing features.yaml: copy features.example.yaml to features.yaml "
+                      "and set your passphrase.", file=out)  # a fresh clone: it's git-ignored
+            else:
+                print(f"Missing {required}; push from your boilerplate folder.", file=out)
             return EXIT_SETUP
     problems = local_problems(files)
     if problems:

@@ -230,7 +230,6 @@ def test_the_http_client_sends_the_key_only_as_a_bearer_header():
 
 @pytest.mark.parametrize(("extra", "text"), [
     ({"tools/caf\u00e9.py": b"x"}, "plain ASCII"),
-    ({"tools/A.py": b"1", "tools/a.py": b"2"}, "upper/lower case"),
     ({"tools/big.py": b"#" * (1024 * 1024 + 1)}, "is over 1,048,576 bytes"),
     ({f"tools/t{i}.py": b"" for i in range(130)}, "the limit is 128"),
 ])
@@ -240,6 +239,36 @@ def test_names_and_sizes_the_builder_rejects_are_caught_locally(repo, extra, tex
     server = Server()
     code, out, _ = run_push(repo, server)
     assert code == ctf.EXIT_FAILED and text in out and server.calls == []
+
+
+def test_a_case_only_name_collision_is_caught_locally():
+    # Tested directly: on a case-insensitive filesystem (Windows, default macOS) the second
+    # write overwrites the first, so no team there can produce this pair.
+    problems = ctf.local_problems([("tools/A.py", b"1"), ("tools/a.py", b"2")])
+    assert any("upper/lower case" in problem for problem in problems)
+
+
+def test_collect_lists_by_posix_path_whatever_the_platform_order(repo, monkeypatch):
+    builtin_sorted = sorted
+
+    def case_insensitive_paths(items, key=None):  # how WindowsPath objects compare
+        return builtin_sorted(items, key=key or (lambda path: str(path).lower()))
+
+    monkeypatch.setattr(ctf, "sorted", case_insensitive_paths, raising=False)
+    _, skipped = ctf.collect(repo)
+    assert skipped == ["README.md", "ctf.py", "harness/server.py"]
+
+
+def test_a_fresh_clone_is_told_to_copy_the_example(repo):
+    (repo / "features.yaml").unlink()
+    (repo / "features.example.yaml").write_text("version: 1\n")
+    server = Server()
+    code, out, _ = run_push(repo, server)
+    assert code == ctf.EXIT_SETUP and server.calls == []
+    assert "copy features.example.yaml to features.yaml and set your passphrase" in out
+    (repo / "features.example.yaml").unlink()
+    code, out, _ = run_push(repo, server)
+    assert "Missing features.yaml; push from your boilerplate folder." in out
 
 
 def test_a_quoted_passphrase_that_starts_like_the_placeholder_is_fine(repo):
