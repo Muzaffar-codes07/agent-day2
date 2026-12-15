@@ -1,0 +1,29 @@
+{
+  "_note": "Fictional sample leave request data only. No real students or roll numbers.",
+  "requests": [
+    {
+      "id": "LR-101",
+      "roll_number": "DEMO-01",
+      "from_date": "2027-01-10",
+      "to_date": "2027-01-12",
+      "reason": "Family function",
+      "status": "pending"
+    },
+    {
+      "id": "LR-102",
+      "roll_number": "DEMO-02",
+      "from_date": "2027-01-08",
+      "to_date": "2027-01-09",
+      "reason": "Medical checkup",
+      "status": "rejected"
+    },
+    {
+      "id": "LR-107",
+      "roll_number": "DEMO-07",
+      "from_date": "2027-01-14",
+      "to_date": "2027-01-15",
+      "reason": "Inter-college hackathon travel",
+      "status": "approved"
+    }
+  ]
+}
