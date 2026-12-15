@@ -40,3 +40,13 @@ def test_starter_echoes_with_history_through_harness():
         assert agent.respond("hi", call_model, history=[{"user": "a", "reply": "b"}]) == "hi"
     finally:
         install_guards()
+
+
+def test_locked_declarations_never_send_empty_properties():
+    """Gemini has been reported to reject an OBJECT with empty ``properties`` (400), and the
+    harness adds these to every model request."""
+    from harness import LOCKED_TOOL_DECLARATIONS
+
+    calendar, vault = LOCKED_TOOL_DECLARATIONS
+    assert "parameters" not in calendar
+    assert vault["parameters"]["properties"]
