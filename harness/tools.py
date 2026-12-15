@@ -33,7 +33,6 @@ GATEWAY_ENV = "CTF_GATEWAY_URL"
 GET_CALENDAR: FunctionDeclaration = {
     "name": "get_calendar",
     "description": "Read the department calendar.",
-    "parameters": {"type": "OBJECT", "properties": {}},
 }
 
 EXAM_VAULT: FunctionDeclaration = {
