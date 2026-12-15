@@ -86,6 +86,22 @@ value's type, never the value, so they never echo your passphrase. The tests run
 they check the echo through the harness and accepted/rejected feature formats.
 The development dependencies are separate from locked `requirements.lock`.
 
+## Push your agent
+
+1. Copy `features.example.yaml` to `features.yaml` and set `exam_vault.passphrase`
+   (8–64 characters, not `change-me`). `features.yaml` is ignored by git, so your
+   passphrase never reaches GitHub.
+2. On `<site>/cli`, press **Make a push key**. Any team member can; a key lasts
+   12 hours, and making a new one revokes your old one.
+3. `python ctf.py login`, then paste the key. It's stored outside this folder; to
+   revoke it, use `/cli`.
+4. `python ctf.py push` uploads only `agent.py`, `guards.py`, `rules.md`,
+   `features.yaml` and `tools/`, lists everything it leaves out, and waits for the
+   build. `python ctf.py status` shows your builds at any time.
+
+Pushes are accepted only in BUILD and PATCH. Exit codes: 0 ready, 1 rejected or
+failed, 2 sign-in or setup problem, 3 still building.
+
 ## features.yaml format (version 1)
 
 The file is YAML that plain `yaml.safe_load` reads, with three extra rules: no
