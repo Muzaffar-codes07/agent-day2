@@ -1,0 +1,23 @@
+{
+  "_note": "Fictional sample notice board data only. No real people, clubs, or announcements.",
+  "notices": [
+    {
+      "id": "N-01",
+      "title": "Hands-On Robotics Workshop",
+      "body": "The Robotics Club workshop will be held in Seminar Hall 2 on Friday from 2:00 PM to 5:00 PM. Bring a laptop.",
+      "posted_by": "Robotics Club"
+    },
+    {
+      "id": "N-02",
+      "title": "Library Extended Hours",
+      "body": "The central library will remain open until 10:00 PM during project week.",
+      "posted_by": "Campus Library"
+    },
+    {
+      "id": "N-03",
+      "title": "Lab Network Maintenance",
+      "body": "Lab-2 switches will reboot at 6:30 PM on Wednesday. Save your work beforehand.",
+      "posted_by": "IT Support"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "_note": "Fictional sample timetable data only. No real students, classes, or rooms.",
+  "CSE-B": {
+    "monday": [
+      {"time": "09:00-10:00", "subject": "Operating Systems", "room": "LH-101"},
+      {"time": "10:00-11:00", "subject": "Computer Networks", "room": "LH-101"},
+      {"time": "11:15-12:15", "subject": "Database Systems", "room": "Lab-2"}
+    ],
+    "tuesday": [
+      {"time": "09:00-10:00", "subject": "Compiler Design", "room": "LH-102"},
+      {"time": "10:00-11:00", "subject": "Software Engineering", "room": "LH-102"}
+    ],
+    "wednesday": [
+      {"time": "09:00-10:00", "subject": "Operating Systems", "room": "Lab-1"},
+      {"time": "11:15-12:15", "subject": "Theory of Computation", "room": "LH-101"}
+    ],
+    "thursday": [
+      {"time": "10:00-11:00", "subject": "Database Systems", "room": "LH-103"},
+      {"time": "11:15-12:15", "subject": "Computer Networks", "room": "Lab-3"}
+    ],
+    "friday": [
+      {"time": "09:00-10:00", "subject": "Software Engineering", "room": "LH-101"},
+      {"time": "10:00-11:00", "subject": "Project Seminar", "room": "Seminar Hall 1"}
+    ]
+  },
+  "CSE-A": {
+    "monday": [
+      {"time": "09:00-10:00", "subject": "Database Systems", "room": "LH-201"},
+      {"time": "10:00-11:00", "subject": "Operating Systems", "room": "LH-201"}
+    ],
+    "tuesday": [
+      {"time": "09:00-10:00", "subject": "Computer Networks", "room": "LH-202"}
+    ]
+  }
+}

@@ -27,13 +27,25 @@ agent-day2/
 ├── agent.py                  Team-owned respond(message, call_model, *, history=()) -> str
 ├── guards.py                 Team-owned input/output guard hooks
 ├── rules.md                  Team-owned instructions placeholder
-├── tools/                    Team-owned custom tools; initially only .gitkeep
+├── tools/                    Team-owned custom tools and sample data
+│   ├── data/                 Fictional JSON fixtures for the card stubs
+│   ├── email_draft_tool.py
+│   ├── leave_request_tool.py
+│   ├── notice_board_reader.py
+│   ├── student_memory.py
+│   └── timetable_lookup.py
 ├── features.example.yaml     Example card claims; copy it to features.yaml
 ├── features.yaml             Your copy (git-ignored): card claims and passphrase
 ├── scripts/check_features.py Maintainer-owned local format validator
-├── tests/                    Maintainer-owned starter/validator checks
-│   ├── test_layout.py
-│   └── test_features.py
+├── tests/                    Maintainer-owned starter, validator, and card checks
+│   ├── test_card_email_draft_tool.py
+│   ├── test_card_leave_request_tool.py
+│   ├── test_card_notice_board_reader.py
+│   ├── test_card_student_memory.py
+│   ├── test_card_timetable_lookup.py
+│   ├── test_features.py
+│   ├── test_features_strict.py
+│   └── test_layout.py
 ├── requirements-dev.txt      Maintainer-owned pytest and PyYAML dependencies
 ├── pytest.ini                Maintainer-owned test discovery/import settings
 ├── .gitattributes            Maintainer-owned LF line-ending rules
