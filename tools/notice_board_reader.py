@@ -45,11 +45,13 @@ def run(args: Any, *, history: Any = ()) -> dict[str, Any]:
     if not topic:
         return {"notices": notices}
 
+    words = topic.split()
     matched = [
         notice for notice in notices
-        if topic in str(notice.get("title", "")).lower()
-        or topic in str(notice.get("body", "")).lower()
-        or topic in str(notice.get("posted_by", "")).lower()
+        if any(
+            word in f"{notice.get('title', '')} {notice.get('body', '')} {notice.get('posted_by', '')}".lower()
+            for word in words
+        )
     ]
     if not matched:
         return {"error": f"No notices found for topic '{topic}'"}

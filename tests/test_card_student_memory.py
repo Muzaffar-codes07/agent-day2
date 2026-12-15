@@ -3,6 +3,7 @@ from tools.student_memory import DECLARATION, run
 
 def test_declaration_name():
     assert DECLARATION["name"] == "student_memory"
+    assert "parameters" not in DECLARATION
 
 
 def test_empty_history_returns_empty_notes_not_error():

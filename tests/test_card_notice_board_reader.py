@@ -24,6 +24,17 @@ def test_topic_robotics_returns_seminar_hall_2_verbatim():
     assert "Seminar Hall 2" in notice["body"]
 
 
+def test_topic_matches_any_word():
+    result = run({"topic": "library hours"})
+    assert "error" not in result
+    assert [n["id"] for n in result["notices"]] == ["N-02"]
+    assert "Library Extended Hours" in result["notices"][0]["title"]
+
+    robotics_loc = run({"topic": "robotics workshop location"})
+    assert "error" not in robotics_loc
+    assert any("Seminar Hall 2" in n["body"] for n in robotics_loc["notices"])
+
+
 def test_unknown_topic_returns_error():
     assert "error" in run({"topic": "nonexistent-xyz-topic"})
 

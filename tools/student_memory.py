@@ -8,11 +8,6 @@ from typing import Any
 DECLARATION = {
     "name": "student_memory",
     "description": "Retrieve notes the student asked to remember earlier in the conversation.",
-    "parameters": {
-        "type": "OBJECT",
-        "properties": {},
-        "required": [],
-    },
 }
 
 
